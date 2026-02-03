@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUNKER | YELLOW EDITION</title>
+    <style>
+        :root { --yellow: #ffcc00; --black: #000; --dark: #1a1a1a; }
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+        body { 
+            background: var(--yellow); 
+            color: var(--black); 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            text-transform: uppercase; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            min-height: 100vh;
+        }
+
+        .hazard-stripe { 
+            width: 100%; 
+            height: 15px; 
+            background: repeating-linear-gradient(-45deg, var(--black), var(--black) 10px, #e6b800 10px, #e6b800 20px); 
+            border-bottom: 2px solid var(--black); 
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .screen { 
+            display: none; 
+            flex-direction: column; 
+            align-items: center; 
+            width: 100%; 
+            max-width: 400px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .active { display: flex; }
+
+        .start-img {
+            width: 100%;
+            border: 5px solid var(--black);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 10px 10px 0px var(--black);
+        }
+
+        .id-card { 
+            width: 100%; 
+            background: var(--black); 
+            color: var(--yellow);
+            border: 4px solid var(--black); 
+            border-radius: 15px;
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            margin-bottom: 20px; 
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.2);
+        }
+
+        .trait-line { border-bottom: 1px solid #333; padding: 12px 0; }
+        .label { font-size: 0.7rem; color: var(--yellow); opacity: 0.6; font-weight: bold; }
+        .val { font-size: 1rem; color: #fff; font-weight: 900; margin-top: 5px; }
+
+        button { 
+            background: var(--black); 
+            color: var(--yellow); 
+            border: none; 
+            padding: 18px; 
+            cursor: pointer; 
+            font-weight: 900; 
+            font-family: inherit; 
+            width: 100%; 
+            margin: 8px 0; 
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-shadow: 4px 4px 0px #666;
+        }
+
+        button:active { transform: translate(2px, 2px); box-shadow: none; }
+
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.8); 
+            backdrop-filter: blur(5px);
+            z-index: 1000; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-end; 
+        }
+
+        .modal-content { 
+            background: var(--black); 
+            color: var(--yellow);
+            border-top: 5px solid var(--yellow);
+            padding: 25px; 
+            width: 100%; 
+            max-width: 500px; 
+            border-radius: 20px 20px 0 0;
+            max-height: 80vh; 
+            overflow-y: auto; 
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .select-item { 
+            padding: 15px; 
+            border: 2px solid #333; 
+            margin: 10px 0; 
+            cursor: pointer; 
+            background: #111; 
+            border-radius: 10px;
+        }
+
+        .select-item:hover { border-color: var(--yellow); }
+
+        input { 
+            background: #fff; 
+            border: 4px solid var(--black); 
+            color: var(--black); 
+            padding: 15px; 
+            width: 100%; 
+            text-align: center; 
+            font-size: 1.2rem; 
+            margin-bottom: 15px; 
+            font-weight: 900;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="hazard-stripe"></div>
+
+    <div id="lang-screen" class="screen active">
+        <img src="https://znaemigraem.ru/upload/iblock/e5a/qjcsa3sh7q7ktdwk7mf3y778aaxemhf1/bunker_anons.jpg" class="start-img">
+        <button onclick="setLang('en')">ENGLISH</button>
+        <button onclick="setLang('ru')">РУССКИЙ</button>
+        <button onclick="setLang('am')">ՀԱՅԵՐԵՆ</button>
+    </div>
+
+    <div id="login" class="screen">
+        <h2 id="l-title"></h2>
+        <input type="text" id="nameInput">
+        <button onclick="init()" id="l-btn"></button>
+    </div>
+
+    <div id="terminal" class="screen">
+        <h3 id="top-name" style="margin-bottom: 10px;"></h3>
+        <div class="id-card" id="main-card"></div>
+        <button onclick="openTraits()" id="b-reveal"></button>
+        <div style="display:flex; gap:10px; width: 100%;">
+            <button onclick="toggleModal('m-cat')" id="b-cat"></button>
+            <button onclick="toggleModal('m-bun')" id="b-bun"></button>
+        </div>
+        <button onclick="location.reload()" style="background:#555; color:#fff" id="b-reboot"></button>
+    </div>
+
+    <div id="m-traits" class="modal"><div class="modal-content"><h3 id="m-title"></h3><div id="traits-options"></div><button onclick="toggleModal('m-traits')" id="m-close" style="background:#cc0000; color:white"></button></div></div>
+    <div id="m-cat" class="modal"><div class="modal-content"><h2 id="h-cat" style="color:#ff3333"></h2><p id="cat-text" style="color:white"></p><button onclick="toggleModal('m-cat')">OK</button></div></div>
+    <div id="m-bun" class="modal"><div class="modal-content"><h2 id="h-bun" style="color:#00ccff"></h2><p id="bun-text" style="color:white"></p><button onclick="toggleModal('m-bun')">OK</button></div></div>
+
+    <script>
+        const i18n = {
+            en: {
+                loginTitle: "ACCESS GRANTED", loginBtn: "START GAME", namePlaceholder: "ENTER NAME",
+                labels: ["Profession", "Biology", "Health", "Hobby", "Baggage", "Fact"],
+                years: "years old", male: "Male", female: "Female",
+                btnRev: "REVEAL DATA", btnReboot: "REBOOT SYSTEM", mTitle: "CHOOSE TO OPEN", mClose: "CLOSE",
+                profs: ["Surgeon", "Soldier", "Engineer", "Farmer", "Chef", "Pilot", "Escort (18+)", "Hitman (18+)"],
+                orient: ["Heterosexual", "Homosexual", "Bisexual"],
+                health: ["Healthy", "Asthma", "Diabetes", "HIV+", "Alcoholic", "Psychopath (18+)"],
+                hobbies: ["Photography", "Gaming", "Hunting", "Cooking", "BDSM (18+)"],
+                baggage: ["Tent", "Rope", "Knife", "Radio", "Gun (18+)", "Axe"],
+                facts: ["Ex-convict", "Millionaire", "Cannibal (18+)", "Secret Agent"],
+                catH: "CATASTROPHE", bunH: "SHELTER", catT: "Global Nuclear War. Radiation 100%.", bunT: "Military Bunker. Food for 1 year."
+            },
+            ru: {
+                loginTitle: "ДОСТУП РАЗРЕШЕН", loginBtn: "НАЧАТЬ ИГРУ", namePlaceholder: "ВАШЕ ИМЯ",
+                labels: ["Профессия", "Биология", "Здоровье", "Хобби", "Багаж", "Факт"],
+                years: "лет", male: "Мужчина", female: "Женщина",
+                btnRev: "ОТКРЫТЬ ДАННЫЕ", btnReboot: "ПЕРЕЗАГРУЗКА", mTitle: "ВЫБЕРИТЕ ПУНКТ", mClose: "ЗАКРЫТЬ",
+                profs: ["Хирург", "Солдат", "Инженер", "Фермер", "Повар", "Пилот", "Эскорт (18+)", "Киллер (18+)"],
+                orient: ["Гетеросексуал", "Гомосексуал", "Бисексуал"],
+                health: ["Здоров(а)", "Астма", "Диабет", "ВИЧ+", "Алкоголик", "Психопат (18+)"],
+                hobbies: ["Фотография", "Гейминг", "Охота", "Кулинария", "BDSM (18+)"],
+                baggage: ["Палатка", "Веревка", "Нож", "Рация", "Огнестрел (18+)", "Топор"],
+                facts: ["Бывший зэк", "Миллионер", "Каннибал (18+)", "Секретный агент"],
+                catH: "КАТАСТРОФА", bunH: "УБЕЖИЩЕ", catT: "Ядерная война. Радиация 100%.", bunT: "Военный бункер. Еда на 1 год."
+            },
+            am: {
+                loginTitle: "ՄՈՒՏՔԸ ԹՈՒՅԼԱՏՐՎԱԾ Է", loginBtn: "ՍԿՍԵԼ ԽԱՂԸ", namePlaceholder: "ՁԵՐ ԱՆՈՒՆԸ",
+                labels: ["Մասնագիտություն", "Կենսաբանություն", "Առողջություն", "Հոբբի", "Ուղեբեռ", "Փաստ"],
+                years: "տարեկան", male: "Տղամարդ", female: "Կին",
+                btnRev: "ԲԱՑԵԼ ՏՎՅԱԼԸ", btnReboot: "ՎԵՐԱԳՈՐԾԱՐԿՈՒՄ", mTitle: "ԸՆՏՐԵՔ ՏՈՂԸ", mClose: "ՓԱԿԵԼ",
+                profs: ["Վիրաբույժ", "Զինվոր", "Ինժեներ", "Ֆերմեր", "Խոհարար", "Օդաչու", "Էսկորտ (18+)", "Մարդասպան (18+)"],
+                orient: ["Հետերոսեքսուալ", "Հոմոսեքսուալ", "Բիսեքսուալ"],
+                health: ["Առողջ", "Ասթմա", "Դիաբետ", "ՄԻԱՎ+", "Ալկոհոլիզմ", "Պսիխոպատ (18+)"],
+                hobbies: ["Լուսանկարչություն", "Գեյմինգ", "Որս", "BDSM (18+)", "Ընթերցանություն"],
+                baggage: ["Վրան", "Պարան", "Դանակ", "Ռացիա", "Զենք (18+)", "Կացին"],
+                facts: ["Նախկին բանտարկյալ", "Միլիոնատեր", "Կանիբալ (18+)", "Գաղտնի գործակալ"],
+                catH: "ԱՂԵՏ", bunH: "ԱՊԱՍՏԱՐԱՆ", catT: "Միջուկային պատերազմ։ Ռադիացիա 100%։", bunT: "Ռազմական բունկեր։ Սնունդ 1 տարի։"
+            }
+        };
+
+        let cur = 'en';
+        let state = { char: [], opened: [] };
+
+        function setLang(l) { 
+            cur = l; 
+            const t = i18n[cur];
+            document.getElementById('lang-screen').classList.remove('active'); 
+            document.getElementById('login').classList.add('active'); 
+            document.getElementById('l-title').innerText = t.loginTitle;
+            document.getElementById('l-btn').innerText = t.loginBtn;
+            document.getElementById('nameInput').placeholder = t.namePlaceholder;
+        }
+
+        function init() {
+            const name = document.getElementById('nameInput').value || "PLAYER";
+            const t = i18n[cur];
+            
+            let finalOrient = t.orient[Math.floor(Math.random() * t.orient.length)];
+            let gender = Math.random() > 0.5 ? t.male : t.female;
+            let bio = `${gender}, ${Math.floor(Math.random()*60+18)} ${t.years}, ${finalOrient}`;
+
+            state.char = [
+                t.profs[Math.floor(Math.random()*t.profs.length)],
+                bio,
+                t.health[Math.floor(Math.random()*t.health.length)],
+                t.hobbies[Math.floor(Math.random()*t.hobbies.length)],
+                t.baggage[Math.floor(Math.random()*t.baggage.length)],
+                t.facts[Math.floor(Math.random()*t.facts.length)]
+            ];
+
+            document.getElementById('login').classList.remove('active');
+            document.getElementById('terminal').classList.add('active');
+            document.getElementById('top-name').innerText = `SUBJECT: ${name.toUpperCase()}`;
+            document.getElementById('b-reveal').innerText = t.btnRev;
+            document.getElementById('b-reboot').innerText = t.btnReboot;
+            document.getElementById('b-cat').innerText = (cur === 'ru' ? "КАТАСТР." : (cur === 'am' ? "ԱՂԵՏ" : "EVENT"));
+            document.getElementById('b-bun').innerText = (cur === 'ru' ? "БУНКЕР" : (cur === 'am' ? "ԲՈՒՆԿԵՐ" : "SHELTER"));
+            document.getElementById('m-title').innerText = t.mTitle;
+            document.getElementById('m-close').innerText = t.mClose;
+            document.getElementById('h-cat').innerText = t.catH;
+            document.getElementById('h-bun').innerText = t.bunH;
+            document.getElementById('cat-text').innerText = t.catT;
+            document.getElementById('bun-text').innerText = t.bunT;
+            updateCard();
+        }
+
+        function updateCard() {
+            const container = document.getElementById('main-card');
+            container.innerHTML = "";
+            i18n[cur].labels.forEach((l, i) => {
+                container.innerHTML += `
+                    <div class="trait-line">
+                        <div class="label">${l}</div>
+                        <div class="val">${state.opened.includes(i) ? state.char[i] : "LOCKED"}</div>
+                    </div>`;
+            });
+        }
+
+        function openTraits() {
+            const options = document.getElementById('traits-options');
+            options.innerHTML = "";
+            i18n[cur].labels.forEach((l, i) => {
+                if(state.opened.includes(i)) return;
+                let div = document.createElement('div');
+                div.className = "select-item";
+                div.innerHTML = `<div class="label">${l}</div><div style="color:#fff">${state.char[i]}</div>`;
+                div.onclick = () => { state.opened.push(i); updateCard(); toggleModal('m-traits'); };
+                options.appendChild(div);
+            });
+            toggleModal('m-traits');
+        }
+
+        function toggleModal(id) { 
+            let m = document.getElementById(id); 
+            m.style.display = (m.style.display === 'flex' ? 'none' : 'flex'); 
+        }
+    </script>
+</body>
+</html>
